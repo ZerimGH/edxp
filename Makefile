@@ -11,12 +11,6 @@ LDFLAGS =
 .PHONY: all
 all: edxp
 
-.c.o:
-	$(CC) $(CFLAGS) -c $< -o $@
-
-edxp: $(OBJ)
-	$(CC) $(LDFLAGS) $(OBJ) -o $@
-
 .PHONY: clean 
 clean:
 	rm -f $(OBJ) edxp
@@ -31,5 +25,12 @@ install: edxp
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/edxp
 
-$(TARGET): $(OBJ)
+.PHONY: run
+run:
+	./edxp ./test.edxp
+
+.c.o:
+	$(CC) $(CFLAGS) -c $< -o $@
+
+edxp: $(OBJ)
 	$(CC) $(LDFLAGS) $(OBJ) -o $@
