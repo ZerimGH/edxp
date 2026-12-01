@@ -1,8 +1,8 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define BOLD "\033[1m"
 #define RED "\033[1;31m"

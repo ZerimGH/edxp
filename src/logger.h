@@ -1,8 +1,8 @@
 #ifndef LOGGER_H
 #define LOGGER_H
 
-#include <stddef.h>
 #include <stdarg.h>
+#include <stddef.h>
 
 void logger_init(const char *file_path, char *contents);
 void logger_deinit(void);
