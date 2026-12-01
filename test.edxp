@@ -1,0 +1,2 @@
+SET a TO 1
+SEND a TO DISPLAY
