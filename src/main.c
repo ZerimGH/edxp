@@ -5,14 +5,58 @@
 #include <stdlib.h>
 #include <string.h>
 
-int main(void) {
-    const char *src = "SET Number TO -100";
+char *read_file(const char *path) {
+    if (!path) return NULL;
+    FILE *file = fopen(path, "rb");
+    if (!file) return NULL;
 
-    logger_init("NOFILE", (char *)src);
+    fseek(file, 0, SEEK_END);
+    size_t len = ftell(file);
+    fseek(file, 0, SEEK_SET);
 
-    struct token *tokens = tokenise((char *)src);
+    char *buf = malloc(sizeof(char) * (len + 1));
+    if (!buf) {
+        fclose(file);
+        return NULL;
+    }
+
+    if (len) {
+        if (fread(buf, sizeof(char), len, file) != len) {
+            fclose(file);
+            free(buf);
+            return NULL;
+        }
+    }
+
+    fclose(file);
+    buf[len] = '\0';
+    return buf;
+}
+
+void usage(void) {
+    printf("Usage: edxp [file.edxp]\n");
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) {
+        fprintf(stderr, "Error: No input file specified\n");
+        usage();
+        return 1;
+    }
+
+    const char *file_path = argv[argc - 1];
+    char *src = read_file(file_path);
+    if (!src) {
+        fprintf(stderr, "Error: Failed to read file %s\n", file_path);
+        return 1;
+    }
+
+    logger_init(file_path, src);
+
+    struct token *tokens = tokenise(src);
     if (!tokens) {
-        fprintf(stderr, "Failed to tokenise source\n");
+        fprintf(stderr, "Error: Failed to tokenise source\n");
+        free(src);
         return 1;
     }
 
@@ -30,8 +74,9 @@ int main(void) {
         cur++;
     }
 
-    free(tokens);
     logger_deinit();
+    free(src);
+    free(tokens);
 
     return 0;
 }
