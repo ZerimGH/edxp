@@ -1,5 +1,6 @@
 #include "logger.h"
 #include "tokeniser.h"
+#include "parser.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,9 +34,7 @@ char *read_file(const char *path) {
     return buf;
 }
 
-void usage(void) {
-    printf("Usage: edxp [file.edxp]\n");
-}
+void usage(void) { printf("Usage: edxp [file.edxp]\n"); }
 
 int main(int argc, char **argv) {
     if (argc < 2) {
@@ -45,7 +44,7 @@ int main(int argc, char **argv) {
     }
 
     const char *file_path = argv[argc - 1];
-    char *src = read_file(file_path);
+    char *src             = read_file(file_path);
     if (!src) {
         fprintf(stderr, "Error: Failed to read file %s\n", file_path);
         return 1;
@@ -55,11 +54,12 @@ int main(int argc, char **argv) {
 
     struct token *tokens = tokenise(src);
     if (!tokens) {
-        fprintf(stderr, "Error: Failed to tokenise source\n");
+        // fprintf(stderr, "Error: Failed to tokenise source\n");
         free(src);
         return 1;
     }
 
+    /* 
     struct token *cur = tokens;
     while (cur->type != TOKEN_EOF) {
         char buf[1024] = {0};
@@ -72,6 +72,15 @@ int main(int argc, char **argv) {
             cur->line_no,
             cur->char_no);
         cur++;
+    }
+    */
+
+    struct node *program = parse(tokens);
+    if (!program) {
+        // fprintf(stderr, "Error: Failed to parse tokens\n");
+        free(src);
+        free(tokens);
+        return 1;
     }
 
     logger_deinit();

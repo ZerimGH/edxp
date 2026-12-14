@@ -2,7 +2,7 @@
 
 include config.mk
 
-SRC = src/main.c src/tokeniser.c src/logger.c
+SRC = src/main.c src/tokeniser.c src/logger.c src/parser.c
 OBJ = $(SRC:.c=.o)
 
 CFLAGS = -Wall -Wextra -pedantic -Iinclude
@@ -26,7 +26,7 @@ uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/edxp
 
 .PHONY: run
-run:
+run: all
 	./edxp ./test.edxp
 
 .c.o:
